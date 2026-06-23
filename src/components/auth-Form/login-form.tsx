@@ -1,23 +1,30 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+  InputGroupText,
+} from "@/components/ui/input-group";
+import { auth, googleProvider } from "@/lib/firebase";
+import { trackEvent } from "@/lib/gtag";
+import {
+  useLoginMutation,
+  useSyncFirebaseMutation,
+} from "@/redux/features/auth/authApi";
+import { setUser } from "@/redux/features/auth/authSlice";
+import { AppDispatch } from "@/redux/store";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { signInWithPopup } from "firebase/auth";
+import { Eye, EyeOff, Lock, Mail } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useDispatch } from "react-redux";
-import { useRouter } from "next/navigation";
-import { Mail, Lock, Eye, EyeOff } from "lucide-react";
-import { AppDispatch } from "@/redux/store";
-import {
-  setUser,
-} from "@/redux/features/auth/authSlice";
-import { signInWithPopup } from "firebase/auth";
-import { auth, googleProvider } from "@/lib/firebase";
-import { useLoginMutation, useSyncFirebaseMutation } from "@/redux/features/auth/authApi";
 import toast from "react-hot-toast";
-import { Button } from "@/components/ui/button";
-import { trackEvent } from "@/lib/gtag";
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText } from "@/components/ui/input-group";
+import { useDispatch } from "react-redux";
+import { z } from "zod";
 
 // Zod schema
 const loginSchema = z.object({
@@ -56,9 +63,11 @@ export function LoginForm() {
         role: "student", // Default role
       }).unwrap();
 
-      dispatch(setUser({ user: response.data.user, token: response.data.accessToken }));
+      dispatch(
+        setUser({ user: response.data.user, token: response.data.accessToken }),
+      );
 
-      trackEvent('login', { method: 'Google' });
+      trackEvent("login", { method: "Google" });
       toast.success("Logged in with Google!");
       router.push("/");
     } catch (error: any) {
@@ -69,10 +78,12 @@ export function LoginForm() {
   const onSubmit = async (data: LoginFormValues) => {
     try {
       const response = await login(data).unwrap();
-      
-      dispatch(setUser({ user: response.data.user, token: response.data.accessToken }));
 
-      trackEvent('login', { method: 'Email' });
+      dispatch(
+        setUser({ user: response.data.user, token: response.data.accessToken }),
+      );
+
+      trackEvent("login", { method: "Email" });
       toast.success("Login successful!");
       router.push("/");
     } catch (err: any) {
@@ -84,9 +95,9 @@ export function LoginForm() {
   // Quick login helper
   const quickLogin = (role: "admin" | "student" | "instructor") => {
     const creds = {
-      admin: { email: "admin@gmail.com", pass: "123456" },
-      student: { email: "alauddin@gmail.com", pass: "123456" },
-      instructor: { email: "instructor@gmail.com", pass: "123456" },
+      admin: { email: "admin@gmail.com", pass: "Admin123@" },
+      student: { email: "student@gmail.com", pass: "Student123@" },
+      instructor: { email: "instructor@gmail.com", pass: "Instructor123@" },
     };
     setValue("email", creds[role].email);
     setValue("password", creds[role].pass);
@@ -97,7 +108,9 @@ export function LoginForm() {
       <div className="space-y-6">
         {/* Quick Login Section */}
         <div className="space-y-3">
-          <p className="text-xs font-black uppercase tracking-widest text-muted-foreground text-center">Quick Login</p>
+          <p className="text-xs font-black uppercase tracking-widest text-muted-foreground text-center">
+            Quick Login
+          </p>
           <div className="grid grid-cols-3 gap-2">
             <button
               onClick={() => quickLogin("admin")}
@@ -126,7 +139,11 @@ export function LoginForm() {
           variant="outline"
           className="w-full h-14 gap-3 font-bold text-sm"
         >
-          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" className="w-5 h-5" alt="Google" />
+          <img
+            src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+            className="w-5 h-5"
+            alt="Google"
+          />
           Continue with Google
         </Button>
 
@@ -135,7 +152,9 @@ export function LoginForm() {
             <span className="w-full border-t border-border"></span>
           </div>
           <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-background px-2 text-muted-foreground font-bold">Or continue with email</span>
+            <span className="bg-background px-2 text-muted-foreground font-bold">
+              Or continue with email
+            </span>
           </div>
         </div>
 
@@ -143,7 +162,12 @@ export function LoginForm() {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
           {/* Email */}
           <div className="space-y-2">
-            <label htmlFor="email" className="text-sm font-bold text-foreground ml-1">Email Address</label>
+            <label
+              htmlFor="email"
+              className="text-sm font-bold text-foreground ml-1"
+            >
+              Email Address
+            </label>
             <InputGroup>
               <InputGroupAddon align="inline-start">
                 <InputGroupText>
@@ -168,8 +192,18 @@ export function LoginForm() {
           {/* Password */}
           <div className="space-y-2">
             <div className="flex justify-between items-center px-1">
-                <label htmlFor="password" className="text-sm font-bold text-foreground">Password</label>
-                <button type="button" className="text-xs font-bold text-primary hover:underline">Forgot password?</button>
+              <label
+                htmlFor="password"
+                className="text-sm font-bold text-foreground"
+              >
+                Password
+              </label>
+              <button
+                type="button"
+                className="text-xs font-bold text-primary hover:underline"
+              >
+                Forgot password?
+              </button>
             </div>
             <InputGroup>
               <InputGroupAddon align="inline-start">
@@ -190,7 +224,11 @@ export function LoginForm() {
                   aria-label={showPassword ? "Hide password" : "Show password"}
                   className="hover:bg-transparent"
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
                 </InputGroupButton>
               </InputGroupAddon>
             </InputGroup>

@@ -1,30 +1,11 @@
 "use client";
 
-import { useSelector, useDispatch } from "react-redux";
-import { useTranslation } from "react-i18next";
 import { RootState } from "@/redux/store";
-import { usePathname } from "next/navigation";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useTranslation } from "react-i18next";
+import { useDispatch, useSelector } from "react-redux";
 
-import {
-  BarChart3,
-  BookOpen,
-  LayoutDashboard,
-  Settings,
-  LogOut,
-  FolderKanban,
-  Files,
-  GraduationCap,
-  History,
-  ShieldCheck,
-  Zap,
-  Users,
-  Video,
-  Activity,
-  Briefcase,
-  ClipboardList,
-  Sparkles,
-} from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -35,6 +16,25 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { logout } from "@/redux/features/auth/authSlice";
+import {
+  Activity,
+  BarChart3,
+  BookOpen,
+  Briefcase,
+  ClipboardList,
+  Files,
+  FolderKanban,
+  GraduationCap,
+  History,
+  LayoutDashboard,
+  LogOut,
+  Settings,
+  ShieldCheck,
+  Sparkles,
+  Users,
+  Video,
+  Zap,
+} from "lucide-react";
 
 // -------- MENU BY ROLE --------
 export function AppSidebar() {
@@ -47,32 +47,104 @@ export function AppSidebar() {
   // -------- MENU BY ROLE --------
   const studentItems = [
     { title: t("nav.overview"), url: "/dashboard", icon: LayoutDashboard },
-    { title: t("nav.my_courses"), url: "/dashboard/student/my-courses", icon: BookOpen },
-    { title: t("nav.payments"), url: "/dashboard/student/payments", icon: History },
-    { title: t("nav.analytics"), url: "/dashboard/student/analytics", icon: Activity },
-    { title: t("nav.profile"), url: "/dashboard/settings", icon: GraduationCap },
+    {
+      title: t("nav.my_courses"),
+      url: "/dashboard/student/my-courses",
+      icon: BookOpen,
+    },
+    {
+      title: t("nav.payments"),
+      url: "/dashboard/student/payments",
+      icon: History,
+    },
+    {
+      title: t("nav.analytics"),
+      url: "/dashboard/student/analytics",
+      icon: Activity,
+    },
+    {
+      title: t("nav.profile"),
+      url: "/dashboard/settings",
+      icon: GraduationCap,
+    },
   ];
-
 
   const instructorItems = [
     { title: t("nav.overview"), url: "/dashboard", icon: BarChart3 },
-    { title: t("nav.categories"), url: "/dashboard/instructor/manage-categories", icon: FolderKanban },
-    { title: t("nav.my_courses"), url: "/dashboard/instructor/manage-courses", icon: FolderKanban },
-    { title: t("nav.curriculum"), url: "/dashboard/instructor/modules", icon: Files },
-    { title: t("nav.revenue"), url: "/dashboard/instructor/revenue", icon: Zap },
-    { title: t("nav.live_workshops"), url: "/dashboard/instructor/manage-live-sessions", icon: Video },
-    { title: t("nav.assignments"), url: "/dashboard/instructor/assignments", icon: ClipboardList },
-    { title: t("nav.analytics"), url: "/dashboard/instructor/analytics", icon: Activity },
+    {
+      title: t("nav.categories"),
+      url: "/dashboard/instructor/manage-categories",
+      icon: FolderKanban,
+    },
+    {
+      title: t("nav.my_courses"),
+      url: "/dashboard/instructor/manage-courses",
+      icon: FolderKanban,
+    },
+    {
+      title: t("nav.curriculum"),
+      url: "/dashboard/instructor/modules",
+      icon: Files,
+    },
+    {
+      title: t("nav.lessons"),
+      url: "/dashboard/instructor/lessons",
+      icon: Files,
+    },
+    {
+      title: t("nav.revenue"),
+      url: "/dashboard/instructor/revenue",
+      icon: Zap,
+    },
+    {
+      title: t("nav.live_workshops"),
+      url: "/dashboard/instructor/manage-live-sessions",
+      icon: Video,
+    },
+    {
+      title: t("nav.assignments"),
+      url: "/dashboard/instructor/assignments",
+      icon: ClipboardList,
+    },
+    {
+      title: t("nav.analytics"),
+      url: "/dashboard/instructor/analytics",
+      icon: Activity,
+    },
   ];
 
   const adminItems = [
     { title: t("nav.platform_hub"), url: "/dashboard", icon: ShieldCheck },
-    { title: t("nav.manage_users"), url: "/dashboard/admin/manage-users", icon: Users },
-    { title: t("nav.featured_requests"), url: "/dashboard/admin/featured-requests", icon: Sparkles },
-    { title: t("nav.manage_jobs"), url: "/dashboard/admin/manage-jobs", icon: Briefcase },
-    { title: t("nav.revenue"), url: "/dashboard/admin/revenue", icon: BarChart3 },
-    { title: t("nav.legal"), url: "/dashboard/admin/refund-policy", icon: History },
-    { title: t("nav.analytics"), url: "/dashboard/admin/analytics", icon: Activity },
+    {
+      title: t("nav.manage_users"),
+      url: "/dashboard/admin/manage-users",
+      icon: Users,
+    },
+    {
+      title: t("nav.featured_requests"),
+      url: "/dashboard/admin/featured-requests",
+      icon: Sparkles,
+    },
+    {
+      title: t("nav.manage_jobs"),
+      url: "/dashboard/admin/manage-jobs",
+      icon: Briefcase,
+    },
+    {
+      title: t("nav.revenue"),
+      url: "/dashboard/admin/revenue",
+      icon: BarChart3,
+    },
+    {
+      title: t("nav.legal"),
+      url: "/dashboard/admin/refund-policy",
+      icon: History,
+    },
+    {
+      title: t("nav.analytics"),
+      url: "/dashboard/admin/analytics",
+      icon: Activity,
+    },
   ];
 
   const commonItems = [
@@ -82,9 +154,12 @@ export function AppSidebar() {
 
   const getMenuByRole = () => {
     switch (role) {
-      case "admin": return [...adminItems, ...commonItems];
-      case "instructor": return [...instructorItems, ...commonItems];
-      default: return [...studentItems, ...commonItems];
+      case "admin":
+        return [...adminItems, ...commonItems];
+      case "instructor":
+        return [...instructorItems, ...commonItems];
+      default:
+        return [...studentItems, ...commonItems];
     }
   };
 
@@ -98,12 +173,14 @@ export function AppSidebar() {
   return (
     <Sidebar className="border-r border-border bg-background/95 backdrop-blur-xl md:bg-background/50">
       <SidebarContent className="flex flex-col h-full">
-
         {/* --- BRAND SECTION --- */}
         <div className="p-8">
-        {/* 1. Logo Section (Left) */}
+          {/* 1. Logo Section (Left) */}
           <div className="flex-shrink-0">
-            <Link href="/" className="group flex items-center gap-2.5 transition-all duration-300">
+            <Link
+              href="/"
+              className="group flex items-center gap-2.5 transition-all duration-300"
+            >
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary">
                 <span className="text-2xl font-black text-white italic">C</span>
               </div>
@@ -111,7 +188,9 @@ export function AppSidebar() {
                 <span className="text-xl font-black tracking-tighter text-foreground leading-none">
                   Course
                 </span>
-                <span className="text-[9px] font-black uppercase tracking-[0.3em] text-muted-foreground/60 leading-none mt-1.5">Master</span>
+                <span className="text-[9px] font-black uppercase tracking-[0.3em] text-muted-foreground/60 leading-none mt-1.5">
+                  Master
+                </span>
               </div>
             </Link>
           </div>
@@ -136,13 +215,18 @@ export function AppSidebar() {
                         <Link
                           href={item.url}
                           className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300
-                          ${isActive
+                          ${
+                            isActive
                               ? "bg-primary text-white shadow-lg shadow-primary/20 active:scale-95 translate-x-1"
                               : "hover:bg-secondary text-muted-foreground hover:text-foreground hover:translate-x-1"
-                            }`}
+                          }`}
                         >
-                          <item.icon className={`w-4.5 h-4.5 ${isActive ? "text-white" : "text-primary/60"}`} />
-                          <span className="text-[11px] font-black uppercase tracking-widest">{item.title}</span>
+                          <item.icon
+                            className={`w-4.5 h-4.5 ${isActive ? "text-white" : "text-primary/60"}`}
+                          />
+                          <span className="text-[11px] font-black uppercase tracking-widest">
+                            {item.title}
+                          </span>
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -160,8 +244,12 @@ export function AppSidebar() {
               {user?.name?.charAt(0)}
             </div>
             <div className="flex flex-col truncate">
-              <p className="text-xs font-black text-foreground truncate">{user?.name}</p>
-              <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest truncate">{user?.email}</p>
+              <p className="text-xs font-black text-foreground truncate">
+                {user?.name}
+              </p>
+              <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest truncate">
+                {user?.email}
+              </p>
             </div>
           </div>
 
@@ -173,7 +261,6 @@ export function AppSidebar() {
             <span>{t("nav.end_session")}</span>
           </button>
         </div>
-
       </SidebarContent>
     </Sidebar>
   );

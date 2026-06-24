@@ -1,60 +1,65 @@
-"use client"
+"use client";
 
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog"
-import { LiveSessionForm } from "./LiveSessionForm"
-import { 
-  useCreateSessionMutation, 
-  useUpdateSessionMutation 
-} from "@/redux/features/liveSession/liveSessionApi"
-import { useTranslation } from "react-i18next"
-import toast from "react-hot-toast"
-import { useState } from "react"
+} from "@/components/ui/dialog";
+import {
+  useCreateSessionMutation,
+  useUpdateSessionMutation,
+} from "@/redux/features/liveSession/liveSessionApi";
+import { useState } from "react";
+import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
+import { LiveSessionForm } from "./LiveSessionForm";
 
 interface LiveSessionModalProps {
-  isOpen: boolean
-  onClose: () => void
-  session?: any // If provided, we are in update mode
-  onSuccess?: () => void
+  isOpen: boolean;
+  onClose: () => void;
+  session?: any; // If provided, we are in update mode
+  onSuccess?: () => void;
 }
 
-export function LiveSessionModal({ isOpen, onClose, session, onSuccess }: LiveSessionModalProps) {
-  const { t } = useTranslation()
-  const [createSession, { isLoading: isCreating }] = useCreateSessionMutation()
-  const [updateSession, { isLoading: isUpdating }] = useUpdateSessionMutation()
-  const [isUploading, setIsUploading] = useState(false)
+export function LiveSessionModal({
+  isOpen,
+  onClose,
+  session,
+  onSuccess,
+}: LiveSessionModalProps) {
+  const { t } = useTranslation();
+  const [createSession, { isLoading: isCreating }] = useCreateSessionMutation();
+  const [updateSession, { isLoading: isUpdating }] = useUpdateSessionMutation();
+  const [isUploading, setIsUploading] = useState(false);
 
   const handleSubmit = async (data: any) => {
     try {
-      setIsUploading(true)
-      let thumbnailUrl = data.thumbnail || (session?.thumbnail || "")
+      setIsUploading(true);
+      let thumbnailUrl = data.thumbnail || session?.thumbnail || "";
 
       // Upload to Cloudinary if a new file is selected
       if (data.thumbnailFile) {
-        const fd = new FormData()
-        fd.append("file", data.thumbnailFile)
-        fd.append("upload_preset", "course_thumbnails")
+        const fd = new FormData();
+        fd.append("file", data.thumbnailFile);
+        fd.append("upload_preset", "course_thumbnails");
 
         const res = await fetch(
           "https://api.cloudinary.com/v1_1/dyfamn6rm/image/upload",
           {
             method: "POST",
             body: fd,
-          }
-        )
+          },
+        );
 
-        const json = await res.json()
+        const json = await res.json();
         if (json.secure_url) {
-          thumbnailUrl = json.secure_url
+          thumbnailUrl = json.secure_url;
         } else {
-          toast.error(t("live_sessions.modal.error_upload"))
-          setIsUploading(false)
-          return
+          toast.error(t("live_sessions.modal.error_upload"));
+          setIsUploading(false);
+          return;
         }
       }
 
@@ -64,26 +69,28 @@ export function LiveSessionModal({ isOpen, onClose, session, onSuccess }: LiveSe
         thumbnail: thumbnailUrl,
         sessionDate: new Date(data.sessionDate).toISOString(),
         registrationDeadline: new Date(data.registrationDeadline).toISOString(),
-      }
-      
+      };
+
+      console.log(payload);
+
       // Remove thumbnailFile from payload as it's not needed by the backend
-      delete (payload as any).thumbnailFile
+      delete (payload as any).thumbnailFile;
 
       if (session) {
-        await updateSession({ id: session.id, ...payload }).unwrap()
-        toast.success(t("live_sessions.modal.success_update"))
+        await updateSession({ id: session.id, ...payload }).unwrap();
+        toast.success(t("live_sessions.modal.success_update"));
       } else {
-        await createSession(payload).unwrap()
-        toast.success(t("live_sessions.modal.success_create"))
+        await createSession(payload).unwrap();
+        toast.success(t("live_sessions.modal.success_create"));
       }
-      onSuccess?.()
-      onClose()
+      onSuccess?.();
+      onClose();
     } catch (err: any) {
-      toast.error(err?.data?.message || t("live_sessions.modal.error_create"))
+      toast.error(err?.data?.message || t("live_sessions.modal.error_create"));
     } finally {
-      setIsUploading(false)
+      setIsUploading(false);
     }
-  }
+  };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -91,22 +98,24 @@ export function LiveSessionModal({ isOpen, onClose, session, onSuccess }: LiveSe
         <div className="p-8 space-y-6">
           <DialogHeader>
             <DialogTitle className="text-2xl font-black tracking-tight">
-              {session ? t("live_sessions.modal.update_title") : t("live_sessions.modal.create_title")}
+              {session
+                ? t("live_sessions.modal.update_title")
+                : t("live_sessions.modal.create_title")}
             </DialogTitle>
             <DialogDescription className="font-medium">
-              {session 
+              {session
                 ? t("live_sessions.modal.update_desc")
                 : t("live_sessions.modal.create_desc")}
             </DialogDescription>
           </DialogHeader>
 
-          <LiveSessionForm 
-            initialData={session} 
-            onSubmit={handleSubmit} 
-            isLoading={isCreating || isUpdating || isUploading} 
+          <LiveSessionForm
+            initialData={session}
+            onSubmit={handleSubmit}
+            isLoading={isCreating || isUpdating || isUploading}
           />
         </div>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
